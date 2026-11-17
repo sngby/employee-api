@@ -41,7 +41,7 @@ public class OpenApiConfig {
                 pathItem.readOperations().forEach(
                         operation -> {
                             if (path.equals("/employees")
-                                    || path.equals("/employees/{id}")
+                                    || path.equals("/employees/{employeeNumber}")
                                     || path.equals("/admin")) {
                                 operation.addSecurityItem(
                                         new SecurityRequirement()

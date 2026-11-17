@@ -1,6 +1,7 @@
 package com.example.employeeapi;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -30,6 +31,11 @@ public class EmployeeController {
             summary = "List all employees",
             description = "Retrieves all employees. Requires a valid JWT and the USER role."
     )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Employees retrieved successfully"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Insufficient permissions")
+    })
     @GetMapping("/employees")
     public List<EmployeeResponse> employees(){
         return employeeService.findAllEmployees();
@@ -50,8 +56,8 @@ public class EmployeeController {
     }
 
     @Operation(
-            summary = "Get employee by ID",
-            description = "Retrieves an employee by ID. Requires a valid JWT and the USER role."
+            summary = "Get employee by employee number",
+            description = "Retrieves an employee by their unique employee number. Requires a valid JWT and the USER role."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Employee found"),
@@ -66,9 +72,11 @@ public class EmployeeController {
                     )
             )
     })
-    @GetMapping("/employees/{id}")
-    public EmployeeResponse employee(@PathVariable int id){
-        return employeeService.findEmployeeById(id);
+    @GetMapping("/employees/{employeeNumber}")
+    public EmployeeResponse employee(
+            @Parameter(description = "Unique employee number", example = "EMP1005")
+            @PathVariable String employeeNumber){
+        return employeeService.findEmployeeByEmployeeNumber(employeeNumber);
     }
 
     @Operation(
@@ -90,7 +98,7 @@ public class EmployeeController {
             @ApiResponse(responseCode = "403", description = "Insufficient permissions"),
             @ApiResponse(
                     responseCode = "409",
-                    description = "Employee already exists",
+                    description = "Employee with this email already exists",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = Map.class)
@@ -105,7 +113,7 @@ public class EmployeeController {
 
     @Operation(
             summary = "Update an employee",
-            description = "Updates an employee by ID. Requires a valid JWT and the USER role."
+            description = "Updates an employee by employee number. Requires a valid JWT and the USER role."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Employee updated successfully"),
@@ -114,17 +122,18 @@ public class EmployeeController {
             @ApiResponse(responseCode = "403", description = "Insufficient permissions"),
             @ApiResponse(responseCode = "404", description = "Employee not found")
     })
-    @PutMapping("/employees/{id}")
+    @PutMapping("/employees/{employeeNumber}")
     public EmployeeResponse updateEmployee(
-            @PathVariable int id,
+            @Parameter(description = "Unique employee number", example = "EMP1005")
+            @PathVariable String employeeNumber,
             @Valid @RequestBody UpdateEmployeeRequest request
     ){
-        return employeeService.updateEmployee(id, request);
+        return employeeService.updateEmployee(employeeNumber, request);
     }
 
     @Operation(
             summary = "Delete an employee",
-            description = "Deletes an employee by ID. Requires a valid JWT and the ADMIN role."
+            description = "Deletes an employee by employee number. Requires a valid JWT and the ADMIN role."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Employee deleted successfully"),
@@ -132,10 +141,12 @@ public class EmployeeController {
             @ApiResponse(responseCode = "403", description = "Insufficient permissions"),
             @ApiResponse(responseCode = "404", description = "Employee not found")
     })
-    @DeleteMapping("/employees/{id}")
+    @DeleteMapping("/employees/{employeeNumber}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteEmployee(@PathVariable int id){
-        employeeService.deleteEmployee(id);
+    public void deleteEmployee(
+            @Parameter(description = "Unique employee number", example = "EMP1005")
+            @PathVariable String employeeNumber){
+        employeeService.deleteEmployee(employeeNumber);
     }
 
     @Operation(
@@ -145,15 +156,6 @@ public class EmployeeController {
     @GetMapping("/admin")
     public String admin(){
         return "Welcome, administrator";
-    }
-
-    @ExceptionHandler(EmployeeNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleEmployeeNotFound(EmployeeNotFoundException ex){
-        return new ErrorResponse(
-                ex.getMessage(),
-                ex.getId()
-        );
     }
 
 }

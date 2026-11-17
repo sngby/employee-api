@@ -37,50 +37,44 @@ public class GlobalExceptionHandler {
         return response;
     }
 
-    @ExceptionHandler(DuplicateEmployeeException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, Object> handleDuplicateEmployee(DuplicateEmployeeException ex) {
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", ex.getMessage());
-        response.put("id", ex.getId());
-
-        return response;
-    }
-
     @ExceptionHandler(DuplicateUserException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, Object> handleDuplicateUser(
+    public ErrorResponse handleDuplicateUser(
             DuplicateUserException ex
     ) {
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", ex.getMessage());
-
-        return response;
+        return new ErrorResponse(ex.getMessage());
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, Object> handleMissingRequestParameter(
+    public ErrorResponse handleMissingRequestParameter(
             MissingServletRequestParameterException ex
     ) {
         logger.warn("Missing request parameter");
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", "Required request parameter is missing");
+        return new ErrorResponse("Required request parameter is missing");
+    }
 
-        return response;
+    @ExceptionHandler(EmployeeNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleEmployeeNotFound(
+            EmployeeNotFoundException ex) {
+        return new ErrorResponse(ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateEmployeeEmailException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleDuplicateEmployeeEmail(DuplicateEmployeeEmailException ex) {
+        return new ErrorResponse(ex.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public Map<String, Object> handleUnexpectedException(Exception ex) {
+    public ErrorResponse handleUnexpectedException(Exception ex) {
 
         logger.error("Unexpected application error", ex);
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", "An unexpected error occurred");
-
-        return response;
+        return new ErrorResponse("An unexpected error occurred");
     }
+
 }

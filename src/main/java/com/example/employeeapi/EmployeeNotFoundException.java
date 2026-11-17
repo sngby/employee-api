@@ -2,14 +2,12 @@ package com.example.employeeapi;
 
 public class EmployeeNotFoundException extends RuntimeException {
 
-    private final int id;
+    private final String employeeNumber;
 
-    public EmployeeNotFoundException(int id) {
-        super("Employee not found");
-        this.id = id;
+    public EmployeeNotFoundException(String employeeNumber) {
+        super("Employee not found with employee number: " + employeeNumber);
+        this.employeeNumber = employeeNumber;
     }
 
-    public int getId(){
-        return this.id;
-    }
+    public String getEmployeeNumber() { return this.employeeNumber; }
 }
