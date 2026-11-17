@@ -47,9 +47,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleMissingRequestParameter(
-            MissingServletRequestParameterException ex
-    ) {
+    public ErrorResponse handleMissingRequestParameter() {
         logger.warn("Missing request parameter");
 
         return new ErrorResponse("Required request parameter is missing");
