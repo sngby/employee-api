@@ -269,4 +269,27 @@ class EmployeeControllerTest {
                 .andExpect(jsonPath("$.message")
                         .value("Employee not found with employee number: EMP9999"));
     }
+
+    @Test
+    void getEmployeeDetailByEmployeeNumber() throws Exception {
+        EmployeeDetailResponse response = new EmployeeDetailResponse(
+                "EMP1001",
+                "Alex Tan",
+                "IT",
+                5500.0,
+                "alex@example.com"
+        );
+
+        when(employeeService.findEmployeeDetailByEmployeeNumber("EMP1001"))
+                .thenReturn(response);
+
+        mockMvc.perform(get("/employees/EMP1001/details"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.employeeNumber").value("EMP1001"))
+                .andExpect(jsonPath("$.name").value("Alex Tan"))
+                .andExpect(jsonPath("$.department").value("IT"))
+                .andExpect(jsonPath("$.salary").value(5500.0))
+                .andExpect(jsonPath("$.email").value("alex@example.com"));
+
+    }
 }

@@ -158,4 +158,12 @@ public class EmployeeController {
         return "Welcome, administrator";
     }
 
+    @GetMapping("/employees/{employeeNumber}/details")
+    public EmployeeDetailResponse employeeDetails(
+            @Parameter(description = "Unique employee number", example = "EMP1005")
+            @PathVariable String employeeNumber){
+
+        return employeeService.findEmployeeDetailByEmployeeNumber(employeeNumber);
+    }
+
 }

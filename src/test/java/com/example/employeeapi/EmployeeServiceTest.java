@@ -244,4 +244,41 @@ class EmployeeServiceTest {
         verify(employeeRepository).findAll();
 
     }
+
+    @Test
+    void findEmployeeDetailByEmployeeNumber_whenEmployeeNumberExist() {
+        Employee employee = mock(Employee.class);
+
+        when(employeeRepository.findByEmployeeNumber("EMP1001"))
+                .thenReturn(Optional.of(employee));
+
+        when(employee.getEmployeeNumber()).thenReturn("EMP1001");
+        when(employee.getName()).thenReturn("Alex Tan");
+        when(employee.getDepartment()).thenReturn("IT");
+        when(employee.getSalary()).thenReturn(5500.0);
+        when(employee.getEmail()).thenReturn("alex@example.com");
+
+        EmployeeDetailResponse result = employeeService.findEmployeeDetailByEmployeeNumber("EMP1001");
+
+        assertEquals("EMP1001", result.employeeNumber());
+        assertEquals("Alex Tan", result.name());
+        assertEquals("IT", result.department());
+        assertEquals(5500.0, result.salary());
+        assertEquals("alex@example.com", result.email());
+
+        verify(employeeRepository).findByEmployeeNumber("EMP1001");
+    }
+
+    @Test
+    public void findEmployeeDetailByEmployeeNumber_whenEmployeeNumberDoesNotExist() {
+
+        when(employeeRepository.findByEmployeeNumber("EMP9999"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(EmployeeNotFoundException.class, () ->
+                employeeService.findEmployeeDetailByEmployeeNumber("EMP9999"));
+
+        verify(employeeRepository).findByEmployeeNumber("EMP9999");
+    }
+
 }

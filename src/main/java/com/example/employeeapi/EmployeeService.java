@@ -105,4 +105,19 @@ public class EmployeeService {
                     ))
                 .toList();
     }
+
+    public EmployeeDetailResponse findEmployeeDetailByEmployeeNumber(String employeeNumber) {
+
+        Employee employee = employeeRepository.findByEmployeeNumber(employeeNumber)
+                .orElseThrow(() ->
+                        new EmployeeNotFoundException(employeeNumber));
+
+        return new EmployeeDetailResponse(
+                employee.getEmployeeNumber(),
+                employee.getName(),
+                employee.getDepartment(),
+                employee.getSalary(),
+                employee.getEmail()
+        );
+    }
 }
