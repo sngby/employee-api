@@ -23,7 +23,7 @@ public class EmployeeService {
                 .stream()
                 .map(employee ->
                         new EmployeeResponse(
-                                employee.getId(),
+                                employee.getEmployeeNumber(),
                                 employee.getName(),
                                 employee.getDepartment(),
                                 employee.getEmail()
@@ -32,16 +32,16 @@ public class EmployeeService {
                 .toList();
     }
 
-    public EmployeeResponse findEmployeeById(int id) {
+    public EmployeeResponse findEmployeeByEmployeeNumber(String employeeNumber) {
 
-        Employee employee = employeeRepository.findById(id)
+        Employee employee = employeeRepository.findByEmployeeNumber(employeeNumber)
                 .orElseThrow(() -> {
-                    logger.warn("Employee {} not found", id);
-                    return new EmployeeNotFoundException(id);
+                    logger.warn("Employee {} not found", employeeNumber);
+                    return new EmployeeNotFoundException(employeeNumber);
                 });
 
         return new EmployeeResponse(
-                employee.getId(),
+                employee.getEmployeeNumber(),
                 employee.getName(),
                 employee.getDepartment(),
                 employee.getEmail()
@@ -50,48 +50,45 @@ public class EmployeeService {
 
     public EmployeeResponse createEmployee(Employee employee) {
 
-        if (employeeRepository.findById(employee.getId()).isPresent()) {
-            throw new DuplicateEmployeeException(employee.getId());
+        if (employeeRepository.existsByEmailIgnoreCase(employee.getEmail())) {
+            throw new DuplicateEmployeeEmailException(employee.getEmail());
         }
 
         Employee savedEmployee = employeeRepository.save(employee);
 
-        logger.info("Employee {} created successfully", savedEmployee.getId());
+        logger.info("Employee {} created successfully", savedEmployee.getEmployeeNumber());
 
         return new EmployeeResponse(
-                savedEmployee.getId(),
+                savedEmployee.getEmployeeNumber(),
                 savedEmployee.getName(),
                 savedEmployee.getDepartment(),
                 savedEmployee.getEmail()
         );
     }
 
-    public EmployeeResponse updateEmployee(int id, UpdateEmployeeRequest request) {
+    public EmployeeResponse updateEmployee(String employeeNumber, UpdateEmployeeRequest request) {
         Employee existingEmployee =
-                employeeRepository.findById(id)
-                        .orElseThrow(() -> new EmployeeNotFoundException(id));
+                employeeRepository.findByEmployeeNumber(employeeNumber)
+                        .orElseThrow(() -> new EmployeeNotFoundException(employeeNumber));
 
-        Employee updatedEmployee = new Employee(
-                id,
-                request.name(),
-                request.department(),
-                request.salary(),
-                request.email()
-        );
+        existingEmployee.setName(request.name());
+        existingEmployee.setDepartment(request.department());
+        existingEmployee.setSalary(request.salary());
+        existingEmployee.setEmail(request.email());
 
-        employeeRepository.save(updatedEmployee);
+        Employee updatedEmployee = employeeRepository.save(existingEmployee);
 
         return new EmployeeResponse(
-                updatedEmployee.getId(),
+                updatedEmployee.getEmployeeNumber(),
                 updatedEmployee.getName(),
                 updatedEmployee.getDepartment(),
                 updatedEmployee.getEmail()
         );
     }
 
-    public void deleteEmployee(int id) {
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new EmployeeNotFoundException(id));
+    public void deleteEmployee(String employeeNumber) {
+        Employee employee = employeeRepository.findByEmployeeNumber(employeeNumber)
+                .orElseThrow(() -> new EmployeeNotFoundException(employeeNumber));
 
         employeeRepository.delete(employee);
     }
@@ -101,11 +98,26 @@ public class EmployeeService {
         return employeeRepository.findByNameContainingIgnoreCase(name)
                 .stream()
                 .map(employee -> new EmployeeResponse(
-                        employee.getId(),
+                        employee.getEmployeeNumber(),
                         employee.getName(),
                         employee.getDepartment(),
                         employee.getEmail()
                     ))
                 .toList();
+    }
+
+    public EmployeeDetailResponse findEmployeeDetailByEmployeeNumber(String employeeNumber) {
+
+        Employee employee = employeeRepository.findByEmployeeNumber(employeeNumber)
+                .orElseThrow(() ->
+                        new EmployeeNotFoundException(employeeNumber));
+
+        return new EmployeeDetailResponse(
+                employee.getEmployeeNumber(),
+                employee.getName(),
+                employee.getDepartment(),
+                employee.getSalary(),
+                employee.getEmail()
+        );
     }
 }

@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 class EmployeeRepositoryIntegrationTest {
@@ -23,18 +23,23 @@ class EmployeeRepositoryIntegrationTest {
     @Test
     void saveAndFindEmployees() {
         Employee employee = new Employee(
-                2001,
+                null,
                 "Alice",
                 "Finance",
                 7000,
                 "alice@example.com"
         );
 
-        employeeRepository.save(employee);
+        Employee savedEmployee = employeeRepository.save(employee);
 
-        Employee foundEmployee = employeeRepository.findById(2001).orElseThrow();
+        assertNotNull(savedEmployee.getId());
+        assertNotNull(savedEmployee.getEmployeeNumber());
 
-        assertEquals(2001, foundEmployee.getId());
+        Employee foundEmployee = employeeRepository.findByEmployeeNumber(savedEmployee.getEmployeeNumber())
+                .orElseThrow();
+
+        assertEquals(savedEmployee.getId(), foundEmployee.getId());
+        assertEquals(savedEmployee.getEmployeeNumber(), foundEmployee.getEmployeeNumber());
         assertEquals("Alice", foundEmployee.getName());
         assertEquals("Finance", foundEmployee.getDepartment());
         assertEquals(7000, foundEmployee.getSalary());
@@ -43,7 +48,7 @@ class EmployeeRepositoryIntegrationTest {
 
     @Test
     void findEmployee_whenEmployeeDoesNotExist() {
-        Optional<Employee> result = employeeRepository.findById(9999);
+        Optional<Employee> result = employeeRepository.findByEmployeeNumber("EMP9999");
 
         assertEquals(Optional.empty(), result);
     }
@@ -51,19 +56,25 @@ class EmployeeRepositoryIntegrationTest {
     @Test
     void deleteEmployee() {
         Employee employee = new Employee(
-                2002,
+                null,
                 "Bob",
                 "HR",
                 6000,
                 "bob@example.com"
         );
 
-        employeeRepository.save(employee);
+        Employee savedEmployee = employeeRepository.save(employee);
 
-        employeeRepository.deleteById(2002);
+        assertNotNull(savedEmployee.getId());
+        assertNotNull(savedEmployee.getEmployeeNumber());
 
-        Optional<Employee> result = employeeRepository.findById(2002);
+        employeeRepository.deleteById(savedEmployee.getId());
+
+        Optional<Employee> result = employeeRepository.findById(savedEmployee.getId());
 
         assertEquals(Optional.empty(), result);
+        assertTrue(employeeRepository.findByEmployeeNumber(
+                savedEmployee.getEmployeeNumber()
+        ).isEmpty());
     }
 }
